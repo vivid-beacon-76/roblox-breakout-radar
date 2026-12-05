@@ -190,7 +190,16 @@ def process_file(in_path, out_path):
     with open(in_path, "r", encoding="utf-8") as handle:
         snapshot = json.load(handle)
     ranked = rank_snapshot(snapshot)
-    payload = json.dumps({"ranked": ranked}) + "\n"
+    # Final safeguard: an answer naming an ineligible, unknown or repeated
+    # id fails the whole test, so re-check every pick against the snapshot.
+    eligible_ids = {g["id"] for g in snapshot["games"] if g["visits"] < ELIGIBLE_UNDER}
+    seen = set()
+    safe_ranked = []
+    for game_id in ranked:
+        if game_id in eligible_ids and game_id not in seen:
+            seen.add(game_id)
+            safe_ranked.append(game_id)
+    payload = json.dumps({"ranked": safe_ranked[:10]}) + "\n"
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write(payload)
     os.chmod(out_path, 0o644)
