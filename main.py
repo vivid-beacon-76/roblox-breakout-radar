@@ -175,7 +175,8 @@ def rank_snapshot(snapshot):
     denom_ranks = min(10, int(round(effective_t)))
     best_len = 1
     best_value = -1.0
-    for length in range(1, 11):
+    max_len = min(10, len(candidates))
+    for length in range(1, max_len + 1):
         numerator = sum(candidates[i][0] / math.log2(i + 2) for i in range(length))
         denom = sum(1.0 / math.log2(i + 2) for i in range(max(length, denom_ranks)))
         value = numerator / denom if denom else 0.0
